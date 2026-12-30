@@ -296,6 +296,8 @@ public sealed class WindowsScanner
         }
 
         var mode = "Unknown";
+        var initialMb = 0;
+        var maximumMb = 0;
         try
         {
             var auto = true;
@@ -318,7 +320,13 @@ public sealed class WindowsScanner
                 using var settings = new ManagementObjectSearcher("SELECT Name, InitialSize, MaximumSize FROM Win32_PageFileSetting");
                 foreach (ManagementObject obj in settings.Get())
                 {
-                    parts.Add($"{obj["Name"]} initial {obj["InitialSize"]} MB / max {obj["MaximumSize"]} MB");
+                    var initial = Convert.ToInt32(obj["InitialSize"] ?? 0);
+                    var maximum = Convert.ToInt32(obj["MaximumSize"] ?? 0);
+                    if (initial > initialMb)
+                        initialMb = initial;
+                    if (maximum > maximumMb)
+                        maximumMb = maximum;
+                    parts.Add($"{obj["Name"]} initial {initial} MB / max {maximum} MB");
                 }
                 mode = parts.Count > 0 ? "Custom: " + string.Join("; ", parts) : "Custom or unknown";
             }
@@ -328,12 +336,28 @@ public sealed class WindowsScanner
             notes.Add("Could not read pagefile settings: " + ex.Message);
         }
 
+        var media = "Unknown";
+        try
+        {
+            var pagefilePath = pagefiles.Select(p => p.Name).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n));
+            var letter = DriveLetterFromPath(pagefilePath);
+            if (letter is not null)
+                media = ReadDisk(letter + ":\\Game.log").MediaType;
+        }
+        catch (Exception ex)
+        {
+            notes.Add("Could not tell whether the pagefile is on an SSD: " + ex.Message);
+        }
+
         return DiagnosticRules.ApplyMemoryRules(new MemoryInfo
         {
             TotalRamGB = ramGb,
             Pagefiles = pagefiles,
             PagefileMode = mode,
             PagefileTotalMB = totalMb,
+            PagefileInitialMB = initialMb,
+            PagefileMaximumMB = maximumMb,
+            PagefileMediaType = media,
             Notes = notes
         });
     }

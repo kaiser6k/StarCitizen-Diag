@@ -72,6 +72,37 @@ public class GameLogAnalyzerTests
         Assert.Contains(result.Findings, f => f.Key == "EAC");
     }
 
+    [Fact]
+    public void Benign_anticheat_notice_lines_are_not_eac_errors()
+    {
+        var result = GameLogAnalyzer.AnalyzeLines("Game.log",
+        [
+            "<2026-12-30T14:13:01.123Z> [Notice] <Team_GameSec> [AntiCheat][EAC] Initialize Discipline Service",
+            "<2026-12-30T14:13:02.123Z> [Notice] <Team_GameSec> [AntiCheat][EAC] Login completed",
+            "<2026-12-30T14:13:03.123Z> [Notice] <Team_GameSec> [AntiCheat][EAC] Login status moved to LoggedIn",
+            "<2026-12-30T14:13:04.123Z> [Notice] <Team_GameSec> [AntiCheat][EAC] BeginSession",
+            "<2026-12-30T14:13:05.123Z> [Notice] <Team_GameSec> [AntiCheat][EAC] EndSession",
+            "<2026-12-30T14:13:06.123Z> [Notice] <Team_GameSec> [AntiCheat][EAC] SetSalvageRepairAmmoCount_NoTarget",
+            "<2026-12-30T14:13:07.123Z> [Notice] <Team_GameSec> [AntiCheat] eCVS_WaitForAntiCheat",
+            "<2026-12-30T14:13:08.123Z> [Notice] <SystemQuit> reason=User closed the application, exitCode=0"
+        ]);
+
+        Assert.DoesNotContain(result.Findings, f => f.Key == "EAC");
+        Assert.Equal("No known crash signature found in this Game.log.", result.Summary);
+    }
+
+    [Theory]
+    [InlineData("<2026-12-30T14:13:01.123Z> [Error] <Team_GameSec> [AntiCheat][EAC] Easy Anti-Cheat failed to start")]
+    [InlineData("<2026-12-30T14:13:01.123Z> [Error] EasyAntiCheat error: client integrity")]
+    [InlineData("<2026-12-30T14:13:01.123Z> [Error] Untrusted system file: C:\\Windows\\System32\\example.dll")]
+    [InlineData("<2026-12-30T14:13:01.123Z> [Error] AntiCheat start fail")]
+    [InlineData("<2026-12-30T14:13:01.123Z> [Error] Easy Anti-Cheat Error Code: 30005")]
+    public void Real_easy_anti_cheat_failures_still_match(string line)
+    {
+        var result = GameLogAnalyzer.AnalyzeLines("Game.log", [line]);
+        Assert.Contains(result.Findings, f => f.Key == "EAC");
+    }
+
     [Theory]
     [InlineData("Vulkan shader compile error")]
     [InlineData("Direct3D device failed")]

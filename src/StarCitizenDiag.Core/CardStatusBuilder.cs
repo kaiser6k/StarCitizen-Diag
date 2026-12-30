@@ -26,6 +26,7 @@ public static class CardStatusBuilder
                 Label = DiagnosticRules.TrafficLabel(TrafficLight.Good),
                 Headline = "No known crash signature found",
                 Body = $"Read {analysis.LineCount} lines from {analysis.Path}. If the game still crashes, check the other cards and share the Discord report."
+                       + GameLogFreshnessNote(analysis)
             };
         }
 
@@ -53,16 +54,22 @@ public static class CardStatusBuilder
             Light = worst,
             Label = DiagnosticRules.TrafficLabel(worst),
             Headline = analysis.Summary,
-            Body = sb.ToString().Trim()
+            Body = sb.ToString().Trim() + GameLogFreshnessNote(analysis)
         };
     }
 
     public static CardStatus Memory(MemoryInfo memory)
     {
+        var recommendedSsd = DiagnosticRules.HasRecommendedSsdPagefile(memory);
         TrafficLight light;
-        if (memory.PagefileStatus == "None")
+        if (memory.TotalRamGB > 0 && memory.TotalRamGB < DiagnosticRules.RamCriticalThresholdGb)
             light = TrafficLight.Issue;
-        else if (memory.RamStatus == "Low" || memory.PagefileStatus == "Small")
+        else if (memory.PagefileStatus == "None")
+            light = TrafficLight.Issue;
+        else if (memory.RamStatus == "Low" && recommendedSsd)
+            light = TrafficLight.Good;
+        else if (memory.RamStatus == "Low" || memory.PagefileStatus == "Small" ||
+                 (memory.RamStatus == "Low" && !memory.PagefileOnSsd && memory.PagefileMediaType != "Unknown"))
             light = TrafficLight.Warning;
         else if (memory.RamStatus == "OK" && memory.PagefileStatus == "OK")
             light = TrafficLight.Good;
@@ -70,7 +77,10 @@ public static class CardStatusBuilder
             light = TrafficLight.Warning;
 
         var sb = new StringBuilder();
-        sb.AppendLine($"Total RAM: {memory.TotalRamGB} GB ({memory.RamStatus})");
+        if (recommendedSsd && memory.RamStatus == "Low")
+            sb.AppendLine($"Total RAM: {memory.TotalRamGB} GB");
+        else
+            sb.AppendLine($"Total RAM: {memory.TotalRamGB} GB ({memory.RamStatus})");
         if (memory.Pagefiles.Count == 0)
         {
             sb.AppendLine("Pagefile: none detected");
@@ -80,16 +90,22 @@ public static class CardStatusBuilder
             foreach (var p in memory.Pagefiles)
                 sb.AppendLine($"Pagefile: {p.Name}  allocated {p.AllocatedMB / 1024.0:N1} GB, peak used {p.PeakMB / 1024.0:N1} GB");
         }
+        if (!string.IsNullOrWhiteSpace(memory.PagefileMediaType) && memory.PagefileMediaType != "Unknown")
+            sb.AppendLine($"Pagefile drive: {memory.PagefileMediaType}");
         sb.AppendLine($"Pagefile mode: {memory.PagefileMode}");
         sb.AppendLine($"Pagefile status: {memory.PagefileStatus}");
         foreach (var note in memory.Notes)
             sb.AppendLine(note);
 
-        var headline = light == TrafficLight.Good
-            ? "Memory and pagefile look fine"
-            : light == TrafficLight.Issue
-                ? "No pagefile detected"
-                : "Memory or pagefile needs attention";
+        var headline = light == TrafficLight.Good && recommendedSsd && memory.RamStatus == "Low"
+            ? "Memory & pagefile look good (recommended SSD pagefile active)"
+            : light == TrafficLight.Good
+                ? "Memory and pagefile look fine"
+                : light == TrafficLight.Issue && memory.TotalRamGB > 0 && memory.TotalRamGB < DiagnosticRules.RamCriticalThresholdGb
+                    ? "This PC has less than 12 GB RAM"
+                    : light == TrafficLight.Issue
+                        ? "No pagefile detected"
+                        : "Memory or pagefile needs attention";
 
         return new CardStatus
         {
@@ -98,6 +114,16 @@ public static class CardStatusBuilder
             Headline = headline,
             Body = sb.ToString().Trim()
         };
+    }
+
+    private static string GameLogFreshnessNote(GameLogAnalysis analysis)
+    {
+        var stamp = analysis.LastWrite is DateTime written
+            ? written.ToString("MMM d, yyyy h:mm tt")
+            : "unknown";
+        return Environment.NewLine + Environment.NewLine +
+               "Log last updated: " + stamp + Environment.NewLine +
+               "Launching Star Citizen writes a fresh Game.log.";
     }
 
     public static CardStatus Storage(DiskInfo disk)

@@ -29,6 +29,9 @@ HOW TO USE
 7. Click  Copy for Discord , then paste the report into Discord with Ctrl+V.
 8. To check this .exe, click  Verify on VirusTotal (SHA-256)  in the
    top-right, next to Copy for Discord.
+9. Optional: click  Report Bug / Send Log  in the top-right or on the
+   Crash Log card. Review the redacted preview, then copy it, save it,
+   or open GitHub Issues. Nothing is uploaded automatically.
 
 If Game.log is not found automatically, click  Browse Game.log...  on the
 Crash Log card and pick the file. The usual place is:
@@ -57,6 +60,9 @@ Yes, and you can check for yourself.
   - It never installs graphics drivers by itself. It only opens official
     NVIDIA, AMD, or Intel pages, or starts a winget install after you confirm.
   - It does not upload anything anywhere. There is no telemetry.
+  - Report Bug / Send Log is optional. It builds a redacted report you can
+    review first. Usernames and PC names are replaced with <user> and <pc>.
+    Nothing is sent unless you copy, save, or paste it yourself.
   - Scanning does not need Administrator. Windows System Repair (sfc / DISM),
     Easy Anti-Cheat repair, and pagefile changes need Administrator.
   - A Welcome / Transparency notice appears at startup so you can read what
@@ -74,6 +80,8 @@ Crash Log (Game.log)
   Finds Game.log automatically for LIVE, PTU, EPTU, TECH-PREVIEW, HOTFIX,
   other drives, custom RSI library folders such as F:\RSI\StarCitizen\LIVE,
   and %LOCALAPPDATA%\Star Citizen\crashes.
+  The Crash Log card also shows when Game.log was last updated.
+  Launching Star Citizen writes a fresh log.
   It looks for common crash causes and explains them in plain English:
     - Out of system memory
     - GPU crash / driver hang (DXGI device hung or removed)
@@ -181,6 +189,13 @@ Backup Keybinds & Reset USER Folder
 
 Copy for Discord
   Copies a short privacy-safe summary to your clipboard.
+
+Report Bug / Send Log
+  Optional. Opens a preview of a redacted bug report (app version, scan
+  card statuses, diagnostic summary, and optionally a Game.log snippet).
+  You can copy the report, save StarCitizen-Diag-BugReport-YYYYMMDD-HHmmss.txt,
+  or open GitHub Issues after the full report is copied to the clipboard.
+  Nothing is uploaded automatically.
 
 Verify on VirusTotal (SHA-256)
   Works out the SHA-256 fingerprint of the StarCitizen-Diag.exe you are

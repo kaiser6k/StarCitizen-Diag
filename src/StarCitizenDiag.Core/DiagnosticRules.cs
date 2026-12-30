@@ -7,7 +7,10 @@ namespace StarCitizenDiag.Core;
 public static class DiagnosticRules
 {
     public const double RamOkThresholdGb = 31;
+    public const double RamCriticalThresholdGb = 12;
     public const int RecommendedPagefileMinMb = 16000;
+    public const int RecommendedPagefileInitialMb = 16384;
+    public const int RecommendedPagefileMaximumMb = 32768;
     public const double LowFreeSpaceGb = 20;
     public const int GpuOldDays = 90;
     public const int GpuOutdatedDays = 120;
@@ -79,10 +82,24 @@ public static class DiagnosticRules
     {
         var notes = new List<string>(raw.Notes);
         var ramStatus = EvaluateRam(raw.TotalRamGB);
-        if (ramStatus == "Low")
-            notes.Add("Less than 32 GB RAM: Star Citizen strongly benefits from a 16-32 GB pagefile on an SSD.");
-
         var pagefileStatus = EvaluatePagefile(raw.TotalRamGB, raw.Pagefiles.Count, raw.PagefileTotalMB);
+        var preview = new MemoryInfo
+        {
+            TotalRamGB = raw.TotalRamGB,
+            RamStatus = ramStatus,
+            Pagefiles = raw.Pagefiles,
+            PagefileMode = raw.PagefileMode,
+            PagefileTotalMB = raw.PagefileTotalMB,
+            PagefileInitialMB = raw.PagefileInitialMB,
+            PagefileMaximumMB = raw.PagefileMaximumMB,
+            PagefileMediaType = raw.PagefileMediaType,
+            PagefileStatus = pagefileStatus
+        };
+        if (ramStatus == "Low" && !HasRecommendedSsdPagefile(preview))
+            notes.Add("Less than 32 GB RAM: Star Citizen strongly benefits from a 16-32 GB pagefile on an SSD.");
+        else if (ramStatus == "Low" && HasRecommendedSsdPagefile(preview))
+            notes.Add("RAM is under 32 GB. The recommended SSD pagefile is active.");
+
         if (pagefileStatus == "None")
             notes.Add("No pagefile detected. Star Citizen can crash with out-of-memory errors without a pagefile.");
         else if (pagefileStatus == "Small")
@@ -95,9 +112,29 @@ public static class DiagnosticRules
             Pagefiles = raw.Pagefiles,
             PagefileMode = raw.PagefileMode,
             PagefileTotalMB = raw.PagefileTotalMB,
+            PagefileInitialMB = raw.PagefileInitialMB,
+            PagefileMaximumMB = raw.PagefileMaximumMB,
+            PagefileMediaType = raw.PagefileMediaType,
             PagefileStatus = pagefileStatus,
             Notes = notes
         };
+    }
+
+    public static bool HasRecommendedSsdPagefile(MemoryInfo memory)
+    {
+        if (!memory.PagefileOnSsd || memory.Pagefiles.Count == 0)
+            return false;
+
+        var customRecommended =
+            memory.PagefileInitialMB >= RecommendedPagefileInitialMb &&
+            memory.PagefileMaximumMB >= RecommendedPagefileMaximumMb;
+        var allocatedEnough = memory.PagefileTotalMB >= RecommendedPagefileMinMb;
+        var systemManaged = memory.PagefileMode.Contains("automatic", StringComparison.OrdinalIgnoreCase) ||
+                            memory.PagefileMode.Contains("System managed", StringComparison.OrdinalIgnoreCase);
+
+        if (customRecommended)
+            return true;
+        return systemManaged && allocatedEnough;
     }
 
     public static DiskInfo ApplyDiskRules(DiskInfo raw)

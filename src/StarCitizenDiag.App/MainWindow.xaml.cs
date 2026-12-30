@@ -163,6 +163,39 @@ public partial class MainWindow : Window
     private void Help_Click(object sender, RoutedEventArgs e)
         => new HelpWindow { Owner = this }.ShowDialog();
 
+    private async void ReportBug_Click(object sender, RoutedEventArgs e)
+    {
+        Log("Report Bug / Send Log requested. Nothing is uploaded automatically.", "INFO");
+        if (_lastScan is null)
+        {
+            Log("No scan yet, running a full scan before building the redacted bug report.", "INFO");
+            await RunScanAsync(_keepSelectedLog);
+        }
+
+        IReadOnlyList<string> lines = Array.Empty<string>();
+        var path = _lastScan?.GameLog.Path ?? _selectedGameLog;
+        if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+        {
+            try
+            {
+                lines = GameLogAnalyzer.ReadLinesShared(path);
+            }
+            catch (Exception ex)
+            {
+                Log("Could not re-read Game.log for the bug report: " + ex.Message, "WARN");
+            }
+        }
+
+        try
+        {
+            new BugReportWindow(_lastScan, CurrentPrivacy(), lines, Log) { Owner = this }.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            Log("Bug report window error: " + ex.Message, "ERROR");
+        }
+    }
+
     private void Shader_Click(object sender, RoutedEventArgs e)
     {
         try { _fixes.ClearShaderCache(); }

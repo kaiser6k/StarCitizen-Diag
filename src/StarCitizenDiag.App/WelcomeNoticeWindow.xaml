@@ -39,7 +39,7 @@
 
                 <TextBlock Text="What This Tool NEVER Does" FontSize="16" FontWeight="SemiBold" Foreground="#78B4FF"/>
                 <TextBlock Margin="0,6,0,14" TextWrapping="Wrap"
-                           Text="Zero telemetry or uploads (100% offline except links you choose to open), never edits files during a scan, never silently installs drivers, never deletes your keybinds, and strips your Windows username and PC name (&lt;user&gt;, &lt;pc&gt;) from Discord reports."/>
+                           Text="Zero telemetry or uploads (100% offline except links you choose to open), never edits files during a scan, never silently installs drivers, never deletes your keybinds, and strips your Windows username and PC name (&lt;user&gt;, &lt;pc&gt;) from Discord reports and the optional Report Bug / Send Log preview. Nothing is ever sent automatically."/>
 
                 <TextBlock Text="Community Tool Disclaimer" FontSize="16" FontWeight="SemiBold" Foreground="#78B4FF"/>
                 <TextBlock Margin="0,6,0,8" TextWrapping="Wrap"

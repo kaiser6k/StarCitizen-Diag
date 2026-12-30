@@ -24,11 +24,15 @@ QUICK START
    On the Memory card, Set Recommended Pagefile uses your RAM and SSD free space.
 7. Click Copy for Discord, then paste the report into Discord with Ctrl+V.
 8. To check this .exe, click Verify on VirusTotal (SHA-256) in the top-right.
+9. Optional: click Report Bug / Send Log to review a redacted report, then copy it,
+   save it, or open GitHub Issues. Nothing is uploaded automatically.
 
 SAFETY
 - The scan only READS information. It does not change anything.
 - Every fix asks Continue? before it does anything.
 - Nothing is uploaded. This tool has no telemetry.
+- Report Bug / Send Log is optional. It only shows a redacted preview. You choose
+  whether to copy, save, or paste it on GitHub Issues or Discord.
 - Scanning never changes your Star Citizen USER folder (keybinds / controls).
 - Clear Shader Cache never touches the USER folder and keeps crash logs.
 - Backup Keybinds & Reset USER Folder asks first, copies custom keybinds to

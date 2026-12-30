@@ -11,6 +11,9 @@ public static class GameLogAnalyzer
     private static readonly Regex Fatalish = new(
         @"Fatal|Exception|crash|abnormally",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex BenignAntiCheatNotice = new(
+        @"Initialize Discipline Service|Login completed|Login status moved|BeginSession|EndSession|SetSalvageRepairAmmoCount_NoTarget|eCVS_WaitForAntiCheat",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private sealed record Signature(
         string Key,
@@ -60,7 +63,7 @@ public static class GameLogAnalyzer
         new(
             "EAC",
             "Easy Anti-Cheat error",
-            @"Easy Anti-Cheat|EasyAntiCheat|\bEAC\b|Untrusted system file|AntiCheat.*(error|fail)",
+            @"Untrusted system file|Easy Anti-Cheat.{0,80}(error|fail|violation|kick|timeout|cannot|corrupt|hash|blocked|untrusted|not installed)|EasyAntiCheat.{0,80}(error|fail|violation|kick|timeout|cannot|corrupt|hash|blocked|untrusted|not installed)|\bEAC\b.{0,80}(error|fail|violation|kick|disconnected|timeout|untrusted|forbidden)|AntiCheat.{0,80}(error|fail|violation|kick|untrusted|forbidden|client integrity)|Error Code:\s*(30005|10011|20006)|(30005|10011|20006).{0,40}(EAC|Easy Anti-Cheat|AntiCheat)",
             FindingSeverity.High,
             "Easy Anti-Cheat reported a problem (for example an untrusted or modified system file, or a failed anti-cheat start).",
             [
@@ -145,6 +148,9 @@ public static class GameLogAnalyzer
                     continue;
                 // "Is out of system memory: NO" / "Is GPU crash: NO" are normal summary lines.
                 if (NoSummary.IsMatch(line))
+                    continue;
+                // Normal Star Citizen [Notice] lines mention [AntiCheat]/[EAC] during init, login, and salvage.
+                if (sig.Key == "EAC" && BenignAntiCheatNotice.IsMatch(line))
                     continue;
                 hits.Add(line.Trim());
                 if (hits.Count >= 5)

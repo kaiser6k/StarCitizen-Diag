@@ -11,18 +11,21 @@ public class XamlResourceTests
     }
 
     [Fact]
-    public void CrashAutoFix_and_WelcomeNotice_xaml_are_included_in_the_resource_audit()
+    public void CrashAutoFix_WelcomeNotice_and_BugReport_xaml_are_included_in_the_resource_audit()
     {
         var appDir = FindAppDirectory();
         var crash = Path.Combine(appDir, "CrashAutoFixWindow.xaml");
         var welcome = Path.Combine(appDir, "WelcomeNoticeWindow.xaml");
+        var bugReport = Path.Combine(appDir, "BugReportWindow.xaml");
         Assert.True(File.Exists(crash), "CrashAutoFixWindow.xaml is missing.");
         Assert.True(File.Exists(welcome), "WelcomeNoticeWindow.xaml is missing.");
+        Assert.True(File.Exists(bugReport), "BugReportWindow.xaml is missing.");
 
         var appKeys = XamlResourceAuditor.CollectDefinedKeys(
             System.Xml.Linq.XDocument.Load(Path.Combine(appDir, "App.xaml")));
         Assert.Empty(XamlResourceAuditor.AuditFile(crash, appKeys));
         Assert.Empty(XamlResourceAuditor.AuditFile(welcome, appKeys));
+        Assert.Empty(XamlResourceAuditor.AuditFile(bugReport, appKeys));
     }
 
     [Fact]

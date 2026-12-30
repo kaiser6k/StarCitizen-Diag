@@ -45,6 +45,7 @@
                     <Button Content="Copy for Discord" MinWidth="220" Click="CopyDiscord_Click"/>
                     <Button Content="How to Use &amp; Safety" MinWidth="220" Click="Help_Click"/>
                     <Button Content="Verify on VirusTotal (SHA-256)" MinWidth="220" Click="VirusTotal_Click"/>
+                    <Button Content="Report Bug / Send Log" MinWidth="220" Click="ReportBug_Click"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -76,6 +77,7 @@
                             <Button Content="Browse Game.log..." Click="BrowseGameLog_Click"/>
                             <Button Content="Clear Shader Cache" Click="Shader_Click"/>
                             <Button Content="Run Windows System Repair" Click="Repair_Click"/>
+                            <Button Content="Report Bug / Send Log" Click="ReportBug_Click"/>
                         </WrapPanel>
                         <StackPanel>
                             <TextBlock x:Name="GameLogHeadline" FontWeight="SemiBold" Foreground="#78B4FF"

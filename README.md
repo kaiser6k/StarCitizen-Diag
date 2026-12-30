@@ -14,6 +14,7 @@ This is a **Windows `.exe`**, not a web app. Double-click it on Windows 10 or Wi
 6. Use the buttons on each card if something needs attention. On the Crash Log card, **Auto-Fix Crash Issues** walks through shader cache cleanup, Easy Anti-Cheat repair, optional Windows System Repair, and opening the RSI Launcher to Verify. On the Memory & Pagefile card, **Set Recommended Pagefile** uses your RAM and SSD free space.
 7. Click **Copy for Discord** and paste the report.
 8. Click **Verify on VirusTotal (SHA-256)** in the top-right to check the `.exe`.
+9. Optional: click **Report Bug / Send Log** to review a redacted report, then copy it, save it, or open GitHub Issues. Nothing is uploaded automatically.
 
 The zip contains:
 
@@ -26,8 +27,8 @@ The zip contains:
 - Full Scan is read-only.
 - A startup notice explains what the scan reads, what fixes can change, and what the tool never does.
 - Every fix asks for confirmation first. **Start Fix** in the Auto-Fix window is that confirmation.
-- No telemetry and no uploads.
-- Discord reports redact the Windows username, home path, and PC name as `<user>` and `<pc>`.
+- No telemetry and no uploads. **Report Bug / Send Log** is optional and never sends anything by itself.
+- Discord reports and bug reports redact the Windows username, home path, and PC name as `<user>` and `<pc>`.
 - Shader cache cleanup keeps crash logs and never touches the USER folder.
 - USER folder reset backs up custom keybinds, then **renames** `USER` to `USER.backup-YYYYMMDD-HHmmss`. It does not delete the folder.
 - Graphics drivers are never installed unless the user confirms.
@@ -49,8 +50,8 @@ The zip contains:
 
 This local build:
 
-- SHA-256: `d9d06d1166e746a110271fb21c8641967cf2b7d76c72c3f41fb8ae3fc840cc39`
-- VirusTotal: https://www.virustotal.com/gui/file/d9d06d1166e746a110271fb21c8641967cf2b7d76c72c3f41fb8ae3fc840cc39
+- SHA-256: `fcf44d426aab1b054c1f4db9786c45563916ec3f98cc04f5ecaed62b0b2210cf`
+- VirusTotal: https://www.virustotal.com/gui/file/fcf44d426aab1b054c1f4db9786c45563916ec3f98cc04f5ecaed62b0b2210cf
 
 CI rebuilds will produce a new hash; always use the `CHECKSUMS.txt` that shipped with that zip.
 
@@ -79,7 +80,7 @@ The WPF project targets `net8.0-windows` with `EnableWindowsTargeting`, so it ca
 
 ### Solution layout
 
-- `src/StarCitizenDiag.Core` — crash log parser, path sanitizer, diagnostic rules, Discord report builder, PII redactor
+- `src/StarCitizenDiag.Core` — crash log parser, path sanitizer, diagnostic rules, Discord report builder, redacted bug-report builder, PII redactor
 - `src/StarCitizenDiag.App` — WPF UI and Windows scan/fix actions
 - `tests/StarCitizenDiag.Core.Tests` — xUnit tests
 - `.github/workflows/build.yml` — Windows CI: test, publish, checksums, zip. Pushing a `v*` tag, or running the workflow manually with a `v*` release tag, also creates a GitHub Release with `StarCitizen-Diag-Windows.zip`, `StarCitizen-Diag.exe`, `HOW-TO-USE.txt`, and `CHECKSUMS.txt`.

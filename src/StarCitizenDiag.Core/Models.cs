@@ -52,8 +52,15 @@ public sealed class MemoryInfo
     public IReadOnlyList<PagefileEntry> Pagefiles { get; init; } = Array.Empty<PagefileEntry>();
     public string PagefileMode { get; init; } = "Unknown";
     public int PagefileTotalMB { get; init; }
+    public int PagefileInitialMB { get; init; }
+    public int PagefileMaximumMB { get; init; }
+    public string PagefileMediaType { get; init; } = "Unknown";
     public string PagefileStatus { get; init; } = "Unknown";
     public IReadOnlyList<string> Notes { get; init; } = Array.Empty<string>();
+
+    public bool PagefileOnSsd =>
+        PagefileMediaType.Equals("SSD", StringComparison.OrdinalIgnoreCase) ||
+        PagefileMediaType.Equals("SCM", StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed class DiskInfo
