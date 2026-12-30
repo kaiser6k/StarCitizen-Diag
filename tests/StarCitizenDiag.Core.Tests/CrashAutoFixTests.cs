@@ -143,4 +143,51 @@ public class CrashAutoFixTests
             path => path.StartsWith("D:", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(@"D:\Program Files\Roberts Space Industries\RSI Launcher\RSI Launcher.exe", found);
     }
+
+    [Fact]
+    public void Registry_displayicon_ico_resolves_to_rsi_launcher_exe_and_is_never_returned()
+    {
+        const string icon = @"C:\Program Files\Roberts Space Industries\RSI Launcher\uninstallerIcon.ico";
+        const string launcher = @"C:\Program Files\Roberts Space Industries\RSI Launcher\RSI Launcher.exe";
+
+        var candidates = RsiLauncherLocator.CandidatesFromRegistry(installLocation: null, displayIcon: icon);
+        Assert.DoesNotContain(candidates, p => p.EndsWith(".ico", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(launcher, candidates);
+
+        var found = RsiLauncherLocator.ResolveFromRegistry(
+            installLocation: null,
+            displayIcon: icon + ",0",
+            fileExists: path => path.Equals(launcher, StringComparison.OrdinalIgnoreCase)
+                                || path.Equals(icon, StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(launcher, found);
+        Assert.False(found!.EndsWith(".ico", StringComparison.OrdinalIgnoreCase));
+        Assert.EndsWith(".exe", found, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Registry_displayicon_ico_is_skipped_when_rsi_launcher_exe_is_missing()
+    {
+        const string icon = @"C:\Program Files\Roberts Space Industries\RSI Launcher\uninstallerIcon.ico";
+        var found = RsiLauncherLocator.ResolveFromRegistry(
+            installLocation: @"C:\Program Files\Roberts Space Industries\RSI Launcher",
+            displayIcon: icon,
+            fileExists: path => path.EndsWith(".ico", StringComparison.OrdinalIgnoreCase));
+        Assert.Null(found);
+    }
+
+    [Fact]
+    public void Find_never_returns_uninstall_exe_or_non_exe_files()
+    {
+        var found = RsiLauncherLocator.Find(
+            [
+                @"C:\Program Files\Roberts Space Industries\RSI Launcher\uninstallerIcon.ico",
+                @"C:\Program Files\Roberts Space Industries\RSI Launcher\Uninstall RSI Launcher.exe",
+                @"C:\Program Files\Roberts Space Industries\RSI Launcher\RSI Launcher.exe"
+            ],
+            _ => true);
+        Assert.Equal(@"C:\Program Files\Roberts Space Industries\RSI Launcher\RSI Launcher.exe", found);
+        Assert.False(RsiLauncherLocator.IsLaunchableExe(@"C:\foo\uninstallerIcon.ico"));
+        Assert.False(RsiLauncherLocator.IsLaunchableExe(@"C:\foo\Uninstall RSI Launcher.exe"));
+        Assert.True(RsiLauncherLocator.IsLaunchableExe(@"C:\foo\RSI Launcher.exe"));
+    }
 }

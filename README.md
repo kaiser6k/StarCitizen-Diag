@@ -49,8 +49,8 @@ The zip contains:
 
 This local build:
 
-- SHA-256: `bfb313b33f8a99e08b26b83655c18624ab50b25698af3dc3d846416518418020`
-- VirusTotal: https://www.virustotal.com/gui/file/bfb313b33f8a99e08b26b83655c18624ab50b25698af3dc3d846416518418020
+- SHA-256: `d9d06d1166e746a110271fb21c8641967cf2b7d76c72c3f41fb8ae3fc840cc39`
+- VirusTotal: https://www.virustotal.com/gui/file/d9d06d1166e746a110271fb21c8641967cf2b7d76c72c3f41fb8ae3fc840cc39
 
 CI rebuilds will produce a new hash; always use the `CHECKSUMS.txt` that shipped with that zip.
 

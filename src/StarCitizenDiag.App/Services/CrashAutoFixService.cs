@@ -189,6 +189,12 @@ public sealed class CrashAutoFixService
             return "RSI Launcher was not found automatically. Open it from the Start menu, then click Settings (gear) > Verify.";
         }
 
+        if (!RsiLauncherLocator.IsLaunchableExe(path))
+        {
+            _log("Refusing to open a non-launcher file: " + path, "ERROR");
+            return "RSI Launcher was not found automatically. Open it from the Start menu, then click Settings (gear) > Verify.";
+        }
+
         Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
         _log("Opened RSI Launcher: " + path, "OK");
         return "RSI Launcher is opening now.";
@@ -287,12 +293,12 @@ public sealed class CrashAutoFixService
                         if (!display.Contains("RSI Launcher", StringComparison.OrdinalIgnoreCase))
                             continue;
                         var install = Convert.ToString(sub?.GetValue("InstallLocation"));
-                        if (!string.IsNullOrWhiteSpace(install))
-                            paths.Add(Path.Combine(install, "RSI Launcher.exe"));
                         var icon = Convert.ToString(sub?.GetValue("DisplayIcon"));
-                        var safe = PathSanitizer.Sanitize(icon);
-                        if (safe is not null)
-                            paths.Add(safe);
+                        foreach (var candidate in RsiLauncherLocator.CandidatesFromRegistry(install, icon))
+                        {
+                            if (candidate.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(candidate))
+                                paths.Add(candidate);
+                        }
                     }
                     catch { }
                 }
