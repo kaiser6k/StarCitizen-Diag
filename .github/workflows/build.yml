@@ -54,20 +54,20 @@ jobs:
           $hash = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
           $url = "https://www.virustotal.com/gui/file/$hash"
           $checksums = @"
-Star Citizen Diagnostic & Fix Tool
-SHA-256 checksums for this build
+          Star Citizen Diagnostic & Fix Tool
+          SHA-256 checksums for this build
 
-File: StarCitizen-Diag.exe
-SHA-256: $hash
-VirusTotal: $url
+          File: StarCitizen-Diag.exe
+          SHA-256: $hash
+          VirusTotal: $url
 
-How to verify on Windows (PowerShell, in this folder):
-  Get-FileHash -Algorithm SHA256 .\StarCitizen-Diag.exe
+          How to verify on Windows (PowerShell, in this folder):
+            Get-FileHash -Algorithm SHA256 .\StarCitizen-Diag.exe
 
-Compare the hash with the value above. If VirusTotal says Item not found,
-this exact build has not been uploaded yet. Upload StarCitizen-Diag.exe at
-https://www.virustotal.com to create the public report.
-"@
+          Compare the hash with the value above. If VirusTotal says Item not found,
+          this exact build has not been uploaded yet. Upload StarCitizen-Diag.exe at
+          https://www.virustotal.com to create the public report.
+          "@
           Set-Content -Path CHECKSUMS.txt -Value $checksums -Encoding utf8
 
           New-Item -ItemType Directory -Force -Path dist | Out-Null
