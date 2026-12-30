@@ -1,0 +1,36 @@
+<Window x:Class="StarCitizenDiag.App.BugReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Report Bug / Send Log"
+        Width="820" Height="700"
+        MinWidth="700" MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#181A20"
+        Foreground="#E2E5EC"
+        FontFamily="Segoe UI">
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <WrapPanel>
+                <Button Content="Open GitHub Issue (Copies Full Report)" Style="{StaticResource AccentButton}"
+                        Click="GitHub_Click"/>
+                <Button Content="Save Redacted Report (.txt)" Click="Save_Click"/>
+                <Button Content="Copy Report" Click="Copy_Click"/>
+                <Button Content="Close" Width="100" Click="Close_Click"/>
+            </WrapPanel>
+        </StackPanel>
+
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"
+                       Text="Report Bug / Send Log"/>
+            <TextBlock DockPanel.Dock="Top" Foreground="#C5CAD6" TextWrapping="Wrap" Margin="0,0,0,10"
+                       Text="Optional — nothing is uploaded automatically. Review the scrubbed report below before sharing it on GitHub Issues or Discord."/>
+            <CheckBox x:Name="IncludeLogCheck" DockPanel.Dock="Top" Foreground="#E2E5EC" Margin="0,0,0,10"
+                      Content="Include redacted Game.log crash/error snippet (usernames and PC names removed)"
+                      Checked="IncludeLog_Changed" Unchecked="IncludeLog_Changed"/>
+            <TextBox x:Name="PreviewBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     Background="#12141A" Foreground="#E2E5EC" BorderThickness="0" Padding="12"
+                     FontFamily="Consolas" FontSize="12"/>
+        </DockPanel>
+    </DockPanel>
+</Window>

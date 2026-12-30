@@ -1,0 +1,274 @@
+Star Citizen Diagnostic & Fix Tool
+==================================
+Native Windows app  |  StarCitizen-Diag.exe  |  version 5.0
+
+Hi! This is a small Windows tool that checks why Star Citizen might be
+crashing and helps with a few safe fixes. It was made to share with friends
+on Discord. You can just double-click the .exe. No extra runtime install.
+
+
+HOW TO USE
+----------
+1. Unzip StarCitizen-Diag-Windows.zip somewhere easy, like your Desktop.
+2. Double-click  StarCitizen-Diag.exe
+3. Read the Welcome / Transparency notice. Tick
+   "I understand what this tool does and want to continue", then click Continue.
+   You can also click Verify This .exe on VirusTotal (SHA-256) first.
+   Tick "Don't show this notice next time" if you want to skip it later.
+   You can always open it again from How to Use & Safety.
+4. Click  Run Full Scan  and wait for the cards to fill in.
+5. Read the traffic lights on each card:
+     Green  = Looks Good
+     Yellow = Warning
+     Red    = Issue Found
+6. If a card shows a warning or issue, use the Fix button on that card.
+   Each card has its own buttons, so you do not need to scroll to a
+   separate tools section.
+   On the Crash Log card, Auto-Fix Crash Issues walks through the usual
+   crash fixes for you. Click Start Fix to confirm.
+7. Click  Copy for Discord , then paste the report into Discord with Ctrl+V.
+8. To check this .exe, click  Verify on VirusTotal (SHA-256)  in the
+   top-right, next to Copy for Discord.
+9. Optional: click  Report Bug / Send Log  in the top-right or on the
+   Crash Log card. Review the redacted preview, then copy it, save it,
+   or open GitHub Issues. Nothing is uploaded automatically.
+
+If Game.log is not found automatically, click  Browse Game.log...  on the
+Crash Log card and pick the file. The usual place is:
+  C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log
+Custom RSI Launcher library folders are also checked, for example:
+  F:\RSI\StarCitizen\LIVE\Game.log
+
+Tip: put the Discord report inside a code block so it stays neat:
+type three backticks (```), press Shift+Enter, paste, press Shift+Enter,
+then type three backticks again.
+
+
+IS IT SAFE?
+-----------
+Yes, and you can check for yourself.
+
+  - The scan only READS information. It does not change anything.
+  - Every fix button asks "Continue?" before it does anything, and writes
+    what it did in the Activity log at the bottom (click to expand).
+  - Scans never change your Star Citizen USER folder (keybindings / controls).
+    The only button that changes it is "Backup Keybinds & Reset USER Folder".
+    It asks first, backs up your keybinds, and RENAMES the folder instead of
+    deleting it, so nothing is lost.
+  - Clear Shader Cache lists the folders first, keeps crash logs, and never
+    touches the USER folder.
+  - It never installs graphics drivers by itself. It only opens official
+    NVIDIA, AMD, or Intel pages, or starts a winget install after you confirm.
+  - It does not upload anything anywhere. There is no telemetry.
+  - Report Bug / Send Log is optional. It builds a redacted report you can
+    review first. Usernames and PC names are replaced with <user> and <pc>.
+    Nothing is sent unless you copy, save, or paste it yourself.
+  - Scanning does not need Administrator. Windows System Repair (sfc / DISM),
+    Easy Anti-Cheat repair, and pagefile changes need Administrator.
+  - A Welcome / Transparency notice appears at startup so you can read what
+    the tool does before anything runs.
+  - The Discord report replaces your Windows username, home folder path, and
+    PC name with <user> and <pc> so you are not sharing personal info.
+
+The source code for this app is in the project repository, so anyone can
+read what it does.
+
+
+WHAT THE SCAN CHECKS
+--------------------
+Crash Log (Game.log)
+  Finds Game.log automatically for LIVE, PTU, EPTU, TECH-PREVIEW, HOTFIX,
+  other drives, custom RSI library folders such as F:\RSI\StarCitizen\LIVE,
+  and %LOCALAPPDATA%\Star Citizen\crashes.
+  The Crash Log card also shows when Game.log was last updated.
+  Launching Star Citizen writes a fresh log.
+  It looks for common crash causes and explains them in plain English:
+    - Out of system memory
+    - GPU crash / driver hang (DXGI device hung or removed)
+    - Access violation
+    - Easy Anti-Cheat errors
+    - Shader / Vulkan / DirectX errors
+    - Corrupted game files (.p4k)
+    - Fatal error / exit code lines
+
+Memory and pagefile
+  Shows total RAM and the Windows pagefile size and location.
+  Under 32 GB of RAM, it recommends a 16-32 GB pagefile on an SSD.
+
+Storage and free space
+  Checks whether Star Citizen is on an SSD or a hard drive (HDD).
+  An HDD is flagged as critical. Less than 20 GB free is flagged as low.
+
+Graphics card and driver
+  Shows every graphics card: model, driver version, driver date, and age.
+  Marks discrete cards and integrated graphics.
+  Older than 90 days is flagged; older than 120 days is flagged as outdated.
+  Also lists Device Manager devices with driver errors.
+
+Windows and Visual C++
+  Shows the Windows version and build, and whether the Microsoft
+  Visual C++ 2015-2022 Redistributable (x64) is installed.
+
+USER folder (keybinds and controls)
+  Looks for Star Citizen USER folders on every fixed drive.
+  For each USER folder it shows the path, size in MB, and whether custom
+  keybinding files exist in USER\Client\0\Controls\Mappings.
+  This scan only reads the folder. Malformed paths are skipped so one bad
+  path never stops the scan.
+
+
+SAFE FIX BUTTONS
+----------------
+Each card has its own buttons. Every fix asks Continue? first.
+
+Auto-Fix Crash Issues
+  The big blue button on the Crash Log card. It opens a simple checklist:
+    1. Clear shader cache
+    2. Repair Easy Anti-Cheat
+    3. Windows System Repair (optional, takes 10-30 min, unchecked)
+    4. Open RSI Launcher so you can Verify game files
+  Click Start Fix to confirm. If Star Citizen or the RSI Launcher is open,
+  the tool asks you to close them first, then click Retry.
+  You can also click Repair Easy Anti-Cheat only in that window.
+
+Set Recommended Pagefile
+  The Memory & Pagefile card shows a RAM-aware recommendation, for example:
+    Recommended for your 23.3 GB RAM: 16 GB – 32 GB on C: (SSD)
+  Under 32 GB RAM it uses 16 GB initial / 32 GB maximum.
+  32-63 GB RAM uses 8 GB initial / 16 GB maximum.
+  64 GB RAM or more recommends Windows System Managed (Automatic).
+  The tool picks an SSD (C: if it is an SSD, otherwise the Star Citizen SSD)
+  and needs at least the maximum size plus 20 GB free. If no SSD has enough
+  room, it explains why and does not fill the drive.
+  Set Recommended Pagefile asks first, then Windows shows an Administrator
+  permission prompt. Click Yes. If Windows cannot apply the change, the
+  tool shows the real Windows error. A restart is required afterwards.
+  Restore Automatic puts Windows back to the default the same way.
+
+Open Pagefile Settings
+  Opens Windows Performance Options (SystemPropertiesPerformance.exe).
+  After it opens, go to Advanced > Virtual memory. This tool does not
+  change the pagefile by itself.
+
+Open Storage Settings
+  Opens Windows Storage settings (ms-settings:storagesense).
+
+Scan USER Folder
+  Looks again for Star Citizen USER folders. This only reads the folders.
+
+Clear Shader Cache
+  Close Star Citizen and the RSI Launcher first.
+  Lists the shader cache folders, asks before deleting, keeps crash logs,
+  and never touches the USER folder.
+
+Download & Update Drivers
+  Lists every graphics card and Device Manager driver error.
+  Buttons (each one asks first) open official NVIDIA / AMD / Intel pages,
+  can install NVIDIA App or Intel Driver & Support Assistant with winget
+  (with web fallbacks), open AMD Auto-Detect, Windows Optional Driver
+  Updates, and Device Manager.
+
+Install/Repair Visual C++
+  Runs:  winget install --id Microsoft.VCRedist.2015+.x64 -e
+  in a visible window. If winget is missing, it opens Microsoft's official
+  download page instead.
+
+Run Windows System Repair
+  Runs  sfc /scannow  and then
+  DISM /Online /Cleanup-Image /RestoreHealth  in a visible window.
+  Needs Administrator. Can take 10-30 minutes.
+
+Backup Keybinds & Reset USER Folder
+  Close Star Citizen and the RSI Launcher first. The tool checks this.
+  If more than one USER folder is found, you pick which one to reset.
+  Custom keybinds are copied FIRST to:
+    Desktop\SC-Keybinds-Backup-YYYYMMDD-HHmmss\
+  If that backup fails, the USER folder is not changed.
+  Then the USER folder is renamed (not deleted), for example:
+    USER  ->  USER.backup-YYYYMMDD-HHmmss
+
+Copy for Discord
+  Copies a short privacy-safe summary to your clipboard.
+
+Report Bug / Send Log
+  Optional. Opens a preview of a redacted bug report (app version, scan
+  card statuses, diagnostic summary, and optionally a Game.log snippet).
+  You can copy the report, save StarCitizen-Diag-BugReport-YYYYMMDD-HHmmss.txt,
+  or open GitHub Issues after the full report is copied to the clipboard.
+  Nothing is uploaded automatically.
+
+Verify on VirusTotal (SHA-256)
+  Works out the SHA-256 fingerprint of the StarCitizen-Diag.exe you are
+  running, lets you copy it, and opens:
+    https://www.virustotal.com/gui/file/<sha256>
+
+
+VIRUS CHECK & HOW TO VERIFY THIS FILE IS SAFE
+---------------------------------------------
+This tool is a community helper, not a Microsoft Store app. Checking the
+file yourself is the right thing to do.
+
+What this tool does:
+  - Reads crash logs and PC info (RAM, disk, GPU, Windows, USER folder).
+  - Offers optional fixes that always ask first.
+
+What this tool does NOT do:
+  - It does not upload your files, logs, or PC info.
+  - It does not install drivers or change Windows unless you confirm.
+  - It does not delete your USER folder. Reset only renames it.
+  - It does not hide what it is doing. Actions are written in the Activity log.
+
+Step 1. Check the SHA-256 fingerprint
+  Open PowerShell in the folder that contains StarCitizen-Diag.exe and run:
+
+    Get-FileHash -Algorithm SHA256 .\StarCitizen-Diag.exe
+
+  Or, inside the app, click  Verify on VirusTotal (SHA-256)  in the top-right
+  and copy the hash.
+
+Step 2. Compare with CHECKSUMS.txt
+  Open CHECKSUMS.txt in Notepad. The SHA-256 value must match exactly
+  (letter case does not matter). If it matches, your copy is the same file
+  that was packaged with this zip.
+
+Step 3. Open the public VirusTotal page
+  CHECKSUMS.txt includes the exact VirusTotal URL for this build:
+
+    https://www.virustotal.com/gui/file/<sha256>
+
+  The app's Verify on VirusTotal button opens the same kind of page for the
+  .exe you are running.
+
+  If VirusTotal says "Item not found", nobody has uploaded this exact build
+  yet. That does not mean the file is unsafe. It means the public report
+  has not been created. Go to https://www.virustotal.com , upload
+  StarCitizen-Diag.exe, and share the report link after the scan finishes.
+
+  This guide does not claim a detection count. Only a real VirusTotal scan
+  of this exact file can show that.
+
+Windows SmartScreen
+  Windows may show "Windows protected your PC" the first time you run a new
+  unsigned community .exe. That warning appears for many new programs, even
+  clean ones, because the file is not signed with a paid code-signing
+  certificate.
+
+  SmartScreen is not a virus scan of this specific build. To check the file:
+    1. Confirm the SHA-256 matches CHECKSUMS.txt.
+    2. Open the VirusTotal URL for that hash (or upload the .exe if the
+       report is not there yet).
+    3. If both match the published build, you have the same file that was
+       shared.
+
+  If the hash does NOT match CHECKSUMS.txt, do not run the file. Download
+  the zip again from the person who shared it.
+
+
+FILES IN THIS ZIP
+-----------------
+  StarCitizen-Diag.exe    Double-click this to start the tool.
+  HOW-TO-USE.txt          This tutorial, including the virus-check steps.
+  CHECKSUMS.txt           SHA-256 hash and VirusTotal link for the .exe.
+
+If this tool helped, you can optionally support development:
+https://buymeacoffee.com/y6qukvf

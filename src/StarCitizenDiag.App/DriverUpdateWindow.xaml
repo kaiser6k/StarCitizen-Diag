@@ -1,0 +1,32 @@
+<Window x:Class="StarCitizenDiag.App.DriverUpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Download &amp; Update Drivers"
+        Width="720" Height="720"
+        WindowStartupLocation="CenterOwner"
+        Background="#181A20"
+        Foreground="#E2E5EC"
+        FontFamily="Segoe UI">
+    <DockPanel Margin="16">
+        <Button DockPanel.Dock="Bottom" Content="Close" Width="100" HorizontalAlignment="Right"
+                Click="Close_Click" Margin="0,12,0,0"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBox x:Name="InfoBox" IsReadOnly="True" TextWrapping="Wrap" Height="200"
+                         VerticalScrollBarVisibility="Auto" Background="#12141A" Foreground="#E2E5EC"
+                         BorderThickness="0" Padding="10" FontFamily="Consolas" FontSize="12" Margin="0,0,0,12"/>
+                <TextBlock Text="Official driver download pages" Foreground="#969CAA" Margin="0,0,0,6"/>
+                <StackPanel x:Name="VendorButtons"/>
+                <TextBlock Text="Official vendor updaters" Foreground="#969CAA" Margin="0,8,0,6"/>
+                <StackPanel x:Name="UpdaterButtons"/>
+                <TextBlock Text="Windows driver updates (chipset, audio, network)" Foreground="#969CAA" Margin="0,8,0,6"/>
+                <Button Content="Open Windows Optional Driver Updates" HorizontalAlignment="Stretch"
+                        Click="OptionalUpdates_Click"/>
+                <Button Content="Open Device Manager" HorizontalAlignment="Stretch"
+                        Click="DeviceManager_Click"/>
+                <TextBlock Margin="0,8,0,0" Foreground="#969CAA"
+                           Text="Every button asks before it opens or installs anything. This tool never installs a graphics driver by itself."/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

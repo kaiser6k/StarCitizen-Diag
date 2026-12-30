@@ -1,0 +1,20 @@
+<Window x:Class="StarCitizenDiag.App.UserFolderPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Choose the USER folder"
+        Width="680" Height="320"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#181A20"
+        Foreground="#E2E5EC"
+        FontFamily="Segoe UI">
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,10" TextWrapping="Wrap"
+                   Text="More than one Star Citizen USER folder was found. Choose the one to reset:"/>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Choose" Width="100" Click="Choose_Click" Background="#3878DC"/>
+            <Button Content="Cancel" Width="100" Click="Cancel_Click"/>
+        </StackPanel>
+        <ListBox x:Name="FolderList" Background="#12141A" Foreground="#E2E5EC" BorderThickness="0"/>
+    </DockPanel>
+</Window>
