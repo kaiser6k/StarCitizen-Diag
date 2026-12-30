@@ -33,6 +33,8 @@ HOW TO USE
 If Game.log is not found automatically, click  Browse Game.log...  on the
 Crash Log card and pick the file. The usual place is:
   C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log
+Custom RSI Launcher library folders are also checked, for example:
+  F:\RSI\StarCitizen\LIVE\Game.log
 
 Tip: put the Discord report inside a code block so it stays neat:
 type three backticks (```), press Shift+Enter, paste, press Shift+Enter,
@@ -70,7 +72,8 @@ WHAT THE SCAN CHECKS
 --------------------
 Crash Log (Game.log)
   Finds Game.log automatically for LIVE, PTU, EPTU, TECH-PREVIEW, HOTFIX,
-  other drives, and %LOCALAPPDATA%\Star Citizen\crashes.
+  other drives, custom RSI library folders such as F:\RSI\StarCitizen\LIVE,
+  and %LOCALAPPDATA%\Star Citizen\crashes.
   It looks for common crash causes and explains them in plain English:
     - Out of system memory
     - GPU crash / driver hang (DXGI device hung or removed)
@@ -129,8 +132,10 @@ Set Recommended Pagefile
   The tool picks an SSD (C: if it is an SSD, otherwise the Star Citizen SSD)
   and needs at least the maximum size plus 20 GB free. If no SSD has enough
   room, it explains why and does not fill the drive.
-  Set Recommended Pagefile asks first, may need Administrator, and needs a
-  Windows restart. Restore Automatic puts Windows back to the default.
+  Set Recommended Pagefile asks first, then Windows shows an Administrator
+  permission prompt. Click Yes. If Windows cannot apply the change, the
+  tool shows the real Windows error. A restart is required afterwards.
+  Restore Automatic puts Windows back to the default the same way.
 
 Open Pagefile Settings
   Opens Windows Performance Options (SystemPropertiesPerformance.exe).
@@ -249,3 +254,6 @@ FILES IN THIS ZIP
   StarCitizen-Diag.exe    Double-click this to start the tool.
   HOW-TO-USE.txt          This tutorial, including the virus-check steps.
   CHECKSUMS.txt           SHA-256 hash and VirusTotal link for the .exe.
+
+If this tool helped, you can optionally support development:
+https://buymeacoffee.com/y6qukvf

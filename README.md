@@ -36,7 +36,7 @@ The zip contains:
 
 | Card | What it looks at |
 | --- | --- |
-| Crash Log (`Game.log`) | LIVE / PTU / EPTU / TECH-PREVIEW / HOTFIX and `%LOCALAPPDATA%\Star Citizen\crashes`. Explains OOM, GPU/DXGI hang or removed, access violation, Easy Anti-Cheat, shader/Vulkan/DirectX, corrupted `.p4k`, and fatal errors. |
+| Crash Log (`Game.log`) | LIVE / PTU / EPTU / TECH-PREVIEW / HOTFIX, custom RSI library folders such as `F:\RSI\StarCitizen\LIVE`, and `%LOCALAPPDATA%\Star Citizen\crashes`. Explains OOM, GPU/DXGI hang or removed, access violation, Easy Anti-Cheat, shader/Vulkan/DirectX, corrupted `.p4k`, and fatal errors. |
 | Memory & Pagefile | Total RAM and pagefile. Under 32 GB RAM, recommends a 16–32 GB SSD pagefile. |
 | Storage & Free Space | SSD vs HDD (HDD is critical) and free space under 20 GB. |
 | Graphics & Drivers | Every GPU, discrete vs integrated, driver age (>90 days warning, >120 days outdated), Device Manager errors. |
@@ -49,8 +49,8 @@ The zip contains:
 
 This local build:
 
-- SHA-256: `c43ae6062c7a55c0f5b0d7d2162984299afe234be9ec145202daaa4231be5aa9`
-- VirusTotal: https://www.virustotal.com/gui/file/c43ae6062c7a55c0f5b0d7d2162984299afe234be9ec145202daaa4231be5aa9
+- SHA-256: `bfb313b33f8a99e08b26b83655c18624ab50b25698af3dc3d846416518418020`
+- VirusTotal: https://www.virustotal.com/gui/file/bfb313b33f8a99e08b26b83655c18624ab50b25698af3dc3d846416518418020
 
 CI rebuilds will produce a new hash; always use the `CHECKSUMS.txt` that shipped with that zip.
 
@@ -83,6 +83,14 @@ The WPF project targets `net8.0-windows` with `EnableWindowsTargeting`, so it ca
 - `src/StarCitizenDiag.App` — WPF UI and Windows scan/fix actions
 - `tests/StarCitizenDiag.Core.Tests` — xUnit tests
 - `.github/workflows/build.yml` — Windows CI: test, publish, checksums, zip. Pushing a `v*` tag, or running the workflow manually with a `v*` release tag, also creates a GitHub Release with `StarCitizen-Diag-Windows.zip`, `StarCitizen-Diag.exe`, `HOW-TO-USE.txt`, and `CHECKSUMS.txt`.
+
+## Support
+
+If this tool helped, you can optionally support development:
+
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/y6qukvf)
+
+Or open [buymeacoffee.com/y6qukvf](https://buymeacoffee.com/y6qukvf).
 
 ## License
 

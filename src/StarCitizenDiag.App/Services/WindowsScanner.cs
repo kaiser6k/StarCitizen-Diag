@@ -97,7 +97,11 @@ public sealed class WindowsScanner
     public string? FindGameLog()
     {
         var drives = GetFixedDriveLetters();
-        var candidates = GameLogLocator.CandidatePaths(drives, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)).ToList();
+        var candidates = InstallFolderDiscovery.GameLogCandidates(
+            drives,
+            ReadLauncherTexts(),
+            gameLogPath: null,
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)).ToList();
 
         try
         {
@@ -133,6 +137,13 @@ public sealed class WindowsScanner
         var channels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var root in UserFolderFinder.CollectKnownRoots(GetFixedDriveLetters()))
             roots.Add(root);
+        foreach (var channel in InstallFolderDiscovery.DiscoverChannelFolders(GetFixedDriveLetters(), ReadLauncherTexts(), gameLogPath))
+        {
+            channels.Add(channel);
+            var parent = PathSanitizer.GetParentWindowsOrLocal(channel);
+            if (!string.IsNullOrWhiteSpace(parent))
+                roots.Add(parent);
+        }
 
         foreach (var letter in GetFixedDriveLetters())
         {
@@ -333,8 +344,16 @@ public sealed class WindowsScanner
         var letter = DriveLetterFromPath(gameLogPath);
         if (letter is null)
         {
-            letter = (Environment.GetEnvironmentVariable("SystemDrive") ?? "C:").TrimEnd(':').ToUpperInvariant();
-            notes.Add($"Game.log not found, so the Windows drive ({letter}:) was checked instead.");
+            letter = DriveLetterFromDiscoveredInstall();
+            if (letter is null)
+            {
+                letter = (Environment.GetEnvironmentVariable("SystemDrive") ?? "C:").TrimEnd(':').ToUpperInvariant();
+                notes.Add($"Game.log not found, so the Windows drive ({letter}:) was checked instead.");
+            }
+            else
+            {
+                notes.Add($"Game.log not found, so the Star Citizen install drive ({letter}:) was checked instead.");
+            }
         }
 
         double freeGb = -1, sizeGb = -1;
@@ -551,23 +570,17 @@ public sealed class WindowsScanner
     {
         try
         {
-            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string[] files =
-            [
-                Path.Combine(appData, "rsilauncher", "settings.json"),
-                Path.Combine(appData, "rsilauncher", "logs", "log.log")
-            ];
-            foreach (var file in files)
+            foreach (var text in ReadLauncherTexts())
             {
                 try
                 {
-                    if (!File.Exists(file))
-                        continue;
-                    var text = File.ReadAllText(file);
+                    foreach (var channel in InstallFolderDiscovery.ParseLauncherText(text))
+                    {
+                        channels.Add(channel);
+                        UserFolderFinder.AddRootFromPath(channel, roots, channels);
+                    }
                     foreach (Match match in Regex.Matches(text, "\"(libraryFolder|library_folder|installFolder|installPath|gameFolder)\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.IgnoreCase))
-                        UserFolderFinder.AddRootFromPath(match.Groups[2].Value, roots, channels);
-                    foreach (Match match in Regex.Matches(text, @"[A-Za-z]:(\\\\|\\|/)[^""\r\n<>|*?]*?StarCitizen(?![A-Za-z0-9])", RegexOptions.IgnoreCase))
-                        UserFolderFinder.AddRootFromPath(match.Value, roots, channels);
+                        UserFolderFinder.AddRootFromPath(InstallFolderDiscovery.UnescapeWindowsPath(match.Groups[2].Value), roots, channels);
                 }
                 catch { }
             }
@@ -678,6 +691,45 @@ public sealed class WindowsScanner
         }
         catch { }
         return drives;
+    }
+
+    private IReadOnlyList<string> ReadLauncherTexts()
+    {
+        var texts = new List<string>();
+        try
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string[] files =
+            [
+                Path.Combine(appData, "rsilauncher", "settings.json"),
+                Path.Combine(appData, "rsilauncher", "logs", "log.log")
+            ];
+            foreach (var file in files)
+            {
+                try
+                {
+                    if (File.Exists(file))
+                        texts.Add(File.ReadAllText(file));
+                }
+                catch { }
+            }
+        }
+        catch { }
+        return texts;
+    }
+
+    private string? DriveLetterFromDiscoveredInstall()
+    {
+        foreach (var channel in InstallFolderDiscovery.DiscoverChannelFolders(GetFixedDriveLetters(), ReadLauncherTexts(), gameLogPath: null))
+        {
+            try
+            {
+                if (Directory.Exists(channel) || File.Exists(Path.Combine(channel, "Game.log")))
+                    return DriveLetterFromPath(channel);
+            }
+            catch { }
+        }
+        return null;
     }
 
     private static string? DriveLetterFromPath(string? path)

@@ -41,7 +41,8 @@ SAFETY
   if you want to skip it later.
 
 WHAT THE SCAN CHECKS
-- Crash Log (Game.log): LIVE, PTU, EPTU, TECH-PREVIEW, HOTFIX, and
+- Crash Log (Game.log): LIVE, PTU, EPTU, TECH-PREVIEW, HOTFIX, custom RSI
+  library folders such as F:\RSI\StarCitizen\LIVE, and
   %LOCALAPPDATA%\Star Citizen\crashes. Use Browse Game.log... if needed.
   It explains out of memory, GPU/DXGI hang, access violation, Easy Anti-Cheat,
   shader/Vulkan/DirectX, corrupted .p4k, and fatal errors in plain English.

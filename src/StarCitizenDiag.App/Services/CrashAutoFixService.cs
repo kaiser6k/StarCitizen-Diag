@@ -98,9 +98,7 @@ public sealed class CrashAutoFixService
 
     public EasyAntiCheatSetup? FindEasyAntiCheat(string? gameLogPath)
     {
-        var channels = new List<string>();
-        channels.AddRange(EasyAntiCheatLocator.ChannelFoldersFromGameLog(gameLogPath));
-        channels.AddRange(EasyAntiCheatLocator.StandardChannelFolders(GetFixedDrives()));
+        var channels = InstallFolderDiscovery.DiscoverChannelFolders(GetFixedDrives(), ReadLauncherTexts(), gameLogPath);
         return EasyAntiCheatLocator.FindSetup(channels, File.Exists, path => File.ReadAllText(path));
     }
 
@@ -219,6 +217,30 @@ public sealed class CrashAutoFixService
             _log("Could not run " + launch.Summary + ": " + ex.Message, "ERROR");
             return -1;
         }
+    }
+
+    private static List<string> ReadLauncherTexts()
+    {
+        var texts = new List<string>();
+        try
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            foreach (var file in new[]
+                     {
+                         Path.Combine(appData, "rsilauncher", "settings.json"),
+                         Path.Combine(appData, "rsilauncher", "logs", "log.log")
+                     })
+            {
+                try
+                {
+                    if (File.Exists(file))
+                        texts.Add(File.ReadAllText(file));
+                }
+                catch { }
+            }
+        }
+        catch { }
+        return texts;
     }
 
     private static List<string> GetFixedDrives()

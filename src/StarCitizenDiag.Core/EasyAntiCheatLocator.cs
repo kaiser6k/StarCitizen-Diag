@@ -37,42 +37,10 @@ public static class EasyAntiCheatLocator
     ];
 
     public static IReadOnlyList<string> ChannelFoldersFromGameLog(string? gameLogPath)
-    {
-        var folders = new List<string>();
-        var safe = PathSanitizer.SanitizeWindowsOrLocal(gameLogPath);
-        if (safe is null)
-            return folders;
-
-        var parent = PathSanitizer.GetParentWindowsOrLocal(safe);
-        if (string.IsNullOrWhiteSpace(parent))
-            return folders;
-
-        var leaf = PathSanitizer.GetFileNameWindowsOrLocal(parent);
-        if (leaf.Equals("crashes", StringComparison.OrdinalIgnoreCase))
-            return folders;
-
-        folders.Add(parent);
-        return folders;
-    }
+        => InstallFolderDiscovery.ChannelFoldersFromGameLog(gameLogPath);
 
     public static IReadOnlyList<string> StandardChannelFolders(IEnumerable<string> driveLetters)
-    {
-        var folders = new List<string>();
-        foreach (var raw in driveLetters)
-        {
-            if (string.IsNullOrWhiteSpace(raw))
-                continue;
-            var letter = raw.Trim().TrimEnd(':').ToUpperInvariant();
-            if (letter.Length != 1)
-                continue;
-            foreach (var root in GameLogLocator.RelativeInstallRoots)
-            {
-                foreach (var channel in GameLogLocator.Channels)
-                    folders.Add($@"{letter}:\{root}\{channel}");
-            }
-        }
-        return folders;
-    }
+        => InstallFolderDiscovery.ChannelFoldersFromDriveLetters(driveLetters);
 
     public static EasyAntiCheatSetup? FindSetup(
         IEnumerable<string> channelFolders,

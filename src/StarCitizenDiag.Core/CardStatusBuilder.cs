@@ -14,7 +14,7 @@ public static class CardStatusBuilder
                 Label = DiagnosticRules.TrafficLabel(TrafficLight.Warning),
                 Headline = "Game.log was not found automatically",
                 Body = (analysis.Error ?? "Game.log not found.") +
-                       " Click Browse Game.log... and pick the file. Usual place: C:\\Program Files\\Roberts Space Industries\\StarCitizen\\LIVE\\Game.log"
+                       " Click Browse Game.log... and pick the file. Usual place: C:\\Program Files\\Roberts Space Industries\\StarCitizen\\LIVE\\Game.log. Custom RSI library folders such as F:\\RSI\\StarCitizen\\LIVE are also checked."
             };
         }
 

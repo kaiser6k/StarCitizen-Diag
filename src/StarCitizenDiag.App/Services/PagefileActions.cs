@@ -58,8 +58,13 @@ public sealed class PagefileActions
             return;
         }
 
-        var script = BuildSetScript(recommendation.TargetDriveLetter!, recommendation.InitialMB, recommendation.MaximumMB);
-        if (!RunElevatedPowerShell(script, "set recommended pagefile"))
+        var resultPath = NewTempPath(".txt");
+        var script = PagefileScriptBuilder.BuildSetCustomScript(
+            recommendation.TargetDriveLetter!,
+            recommendation.InitialMB,
+            recommendation.MaximumMB,
+            resultPath);
+        if (!RunElevatedPowerShell(script, resultPath, "set recommended pagefile"))
             return;
 
         _log($"Pagefile set to {recommendation.InitialMB} MB initial / {recommendation.MaximumMB} MB max on {recommendation.TargetDriveLetter}:.", "OK");
@@ -87,12 +92,9 @@ public sealed class PagefileActions
             return;
         }
 
-        var script =
-            "$ErrorActionPreference = 'Stop'\r\n" +
-            "$cs = Get-WmiObject -Class Win32_ComputerSystem -EnableAllPrivileges\r\n" +
-            "$cs.AutomaticManagedPagefile = $true\r\n" +
-            "[void]$cs.Put()\r\n";
-        if (!RunElevatedPowerShell(script, "restore automatic pagefile"))
+        var resultPath = NewTempPath(".txt");
+        var script = PagefileScriptBuilder.BuildRestoreAutomaticScript(resultPath);
+        if (!RunElevatedPowerShell(script, resultPath, "restore automatic pagefile"))
             return;
 
         _log("Pagefile restored to Windows System Managed (Automatic).", "OK");
@@ -103,56 +105,42 @@ public sealed class PagefileActions
             MessageBoxImage.Information);
     }
 
-    private static string BuildSetScript(string driveLetter, int initialMb, int maximumMb)
+    private bool RunElevatedPowerShell(string script, string resultPath, string label)
     {
-        var letter = driveLetter.Trim().TrimEnd(':').ToUpperInvariant();
-        var sb = new StringBuilder();
-        sb.AppendLine("$ErrorActionPreference = 'Stop'");
-        sb.AppendLine("$cs = Get-WmiObject -Class Win32_ComputerSystem -EnableAllPrivileges");
-        sb.AppendLine("$cs.AutomaticManagedPagefile = $false");
-        sb.AppendLine("[void]$cs.Put()");
-        sb.AppendLine("Get-WmiObject -Class Win32_PageFileSetting | ForEach-Object { $_.Delete() }");
-        sb.AppendLine("Set-WmiInstance -Class Win32_PageFileSetting -Arguments @{");
-        sb.AppendLine("  Name = '" + letter + ":\\pagefile.sys'");
-        sb.AppendLine("  InitialSize = [uint32]" + initialMb);
-        sb.AppendLine("  MaximumSize = [uint32]" + maximumMb);
-        sb.AppendLine("} | Out-Null");
-        return sb.ToString();
-    }
-
-    private bool RunElevatedPowerShell(string script, string label)
-    {
-        var path = Path.Combine(Path.GetTempPath(), "StarCitizen-Diag-pagefile-" + Guid.NewGuid().ToString("N") + ".ps1");
+        var scriptPath = NewTempPath(".ps1");
         try
         {
-            File.WriteAllText(path, script);
+            File.WriteAllText(scriptPath, script, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
             var powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
             var start = new ProcessStartInfo
             {
                 FileName = powershell,
-                Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + path + "\"",
+                Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + scriptPath + "\"",
                 UseShellExecute = true,
-                WindowStyle = ProcessWindowStyle.Hidden
+                Verb = "runas",
+                WindowStyle = ProcessWindowStyle.Hidden,
+                RedirectStandardOutput = false,
+                RedirectStandardError = false,
+                RedirectStandardInput = false
             };
-            if (!WindowsScanner.IsAdministrator())
-                start.Verb = "runas";
 
             using var process = Process.Start(start);
             if (process is null)
             {
                 _log("Could not start PowerShell to " + label + ".", "ERROR");
+                ShowError("Windows could not start the Administrator helper for the pagefile change.");
                 return false;
             }
 
             process.WaitForExit();
-            if (process.ExitCode != 0)
+            var resultText = ReadResultFile(resultPath);
+            if (process.ExitCode != 0 || !string.Equals(resultText, "OK", StringComparison.OrdinalIgnoreCase))
             {
-                _log("PowerShell " + label + " exited with code " + process.ExitCode + ".", "ERROR");
-                MessageBox.Show(_owner,
-                    "Windows did not apply the pagefile change.\n\nIf a permission prompt appeared, click Yes. Then try again.",
-                    ToolInfo.ProductName,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                var detail = string.IsNullOrWhiteSpace(resultText)
+                    ? "PowerShell exited with code " + process.ExitCode + "."
+                    : resultText;
+                _log("PowerShell " + label + " failed: " + detail, "ERROR");
+                ShowError("Windows did not apply the pagefile change.\n\n" + detail);
                 return false;
             }
 
@@ -161,16 +149,38 @@ public sealed class PagefileActions
         catch (Exception ex)
         {
             _log("Could not " + label + ": " + ex.Message, "ERROR");
-            MessageBox.Show(_owner,
-                "The pagefile change was cancelled or failed.\n\n" + ex.Message,
-                ToolInfo.ProductName,
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            ShowError("The pagefile change was cancelled or failed.\n\n" + ex.Message);
             return false;
         }
         finally
         {
-            try { if (File.Exists(path)) File.Delete(path); } catch { }
+            TryDelete(scriptPath);
+            TryDelete(resultPath);
         }
+    }
+
+    private void ShowError(string message)
+        => MessageBox.Show(_owner, message, ToolInfo.ProductName, MessageBoxButton.OK, MessageBoxImage.Warning);
+
+    private static string NewTempPath(string extension)
+        => Path.Combine(Path.GetTempPath(), "StarCitizen-Diag-pagefile-" + Guid.NewGuid().ToString("N") + extension);
+
+    private static string ReadResultFile(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return "";
+            return File.ReadAllText(path).Trim().Trim('\uFEFF');
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); } catch { }
     }
 }

@@ -14,6 +14,7 @@ public static class UserFolderFinder
         @"Program Files (x86)\Roberts Space Industries\StarCitizen",
         @"Roberts Space Industries\StarCitizen",
         @"Games\Roberts Space Industries\StarCitizen",
+        @"Games\RSI\StarCitizen",
         @"Games\StarCitizen",
         @"StarCitizen",
         @"RSI\StarCitizen"

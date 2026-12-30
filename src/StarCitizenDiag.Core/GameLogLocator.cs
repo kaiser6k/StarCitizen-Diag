@@ -2,40 +2,19 @@ namespace StarCitizenDiag.Core;
 
 public static class GameLogLocator
 {
-    public static readonly string[] Channels = ["LIVE", "PTU", "EPTU", "TECH-PREVIEW", "HOTFIX"];
+    public static readonly string[] Channels = InstallFolderDiscovery.Channels;
 
-    public static readonly string[] RelativeInstallRoots =
-    [
-        @"Program Files\Roberts Space Industries\StarCitizen",
-        @"Program Files (x86)\Roberts Space Industries\StarCitizen",
-        @"Roberts Space Industries\StarCitizen",
-        @"Games\Roberts Space Industries\StarCitizen",
-        @"Games\StarCitizen",
-        @"StarCitizen"
-    ];
+    public static readonly string[] RelativeInstallRoots = InstallFolderDiscovery.RelativeInstallRoots;
 
     public static IReadOnlyList<string> CandidatePaths(IEnumerable<string> driveLetters, string? localAppData)
-    {
-        var candidates = new List<string>();
-        foreach (var raw in driveLetters)
-        {
-            if (string.IsNullOrWhiteSpace(raw))
-                continue;
-            var letter = raw.Trim().TrimEnd(':').ToUpperInvariant();
-            if (letter.Length != 1)
-                continue;
-            foreach (var root in RelativeInstallRoots)
-            {
-                foreach (var channel in Channels)
-                    candidates.Add($@"{letter}:\{root}\{channel}\Game.log");
-            }
-        }
+        => CandidatePaths(driveLetters, localAppData, launcherTexts: null, gameLogPath: null);
 
-        if (!string.IsNullOrWhiteSpace(localAppData))
-            candidates.Add(Path.Combine(localAppData, "Star Citizen", "crashes", "game.log"));
-
-        return candidates;
-    }
+    public static IReadOnlyList<string> CandidatePaths(
+        IEnumerable<string> driveLetters,
+        string? localAppData,
+        IEnumerable<string>? launcherTexts,
+        string? gameLogPath)
+        => InstallFolderDiscovery.GameLogCandidates(driveLetters, launcherTexts, gameLogPath, localAppData);
 
     public static string? PickNewestExisting(IEnumerable<string> candidates, Func<string, bool> exists, Func<string, DateTime> lastWrite)
     {

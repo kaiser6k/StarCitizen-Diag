@@ -21,6 +21,7 @@ Desktop.ini
 ## Build outputs (keep packaged zip out of git; CI publishes it)
 *.exe
 *.zip
+dist/
 !docs/**
 
 ## Local
