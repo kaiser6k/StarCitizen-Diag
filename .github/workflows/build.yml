@@ -1,0 +1,122 @@
+name: Build StarCitizen-Diag
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional v* tag for a GitHub Release. Leave blank to publish a Release only when this run is already on a v* tag."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test core library
+        run: dotnet test tests/StarCitizenDiag.Core.Tests/StarCitizenDiag.Core.Tests.csproj -c Release --nologo
+
+      - name: Publish self-contained single-file exe
+        run: >
+          dotnet publish src/StarCitizenDiag.App/StarCitizenDiag.App.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:PublishTrimmed=false
+          -o publish/win-x64
+
+      - name: Package zip, checksums, and tutorial
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "publish/win-x64/StarCitizen-Diag.exe"
+          if (-not (Test-Path $exe)) { throw "StarCitizen-Diag.exe was not published." }
+          $hash = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
+          $url = "https://www.virustotal.com/gui/file/$hash"
+          $checksums = @"
+Star Citizen Diagnostic & Fix Tool
+SHA-256 checksums for this build
+
+File: StarCitizen-Diag.exe
+SHA-256: $hash
+VirusTotal: $url
+
+How to verify on Windows (PowerShell, in this folder):
+  Get-FileHash -Algorithm SHA256 .\StarCitizen-Diag.exe
+
+Compare the hash with the value above. If VirusTotal says Item not found,
+this exact build has not been uploaded yet. Upload StarCitizen-Diag.exe at
+https://www.virustotal.com to create the public report.
+"@
+          Set-Content -Path CHECKSUMS.txt -Value $checksums -Encoding utf8
+
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item $exe dist/StarCitizen-Diag.exe
+          Copy-Item HOW-TO-USE.txt dist/HOW-TO-USE.txt
+          Copy-Item CHECKSUMS.txt dist/CHECKSUMS.txt
+          if (Test-Path StarCitizen-Diag-Windows.zip) { Remove-Item StarCitizen-Diag-Windows.zip }
+          Compress-Archive -Path dist/* -DestinationPath StarCitizen-Diag-Windows.zip
+
+      - name: Upload Windows zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: StarCitizen-Diag-Windows
+          path: |
+            StarCitizen-Diag-Windows.zip
+            publish/win-x64/StarCitizen-Diag.exe
+            HOW-TO-USE.txt
+            CHECKSUMS.txt
+
+      - name: Create GitHub Release
+        if: >
+          startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'workflow_dispatch' && startsWith(inputs.release_tag, 'v'))
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ github.ref_name }}"
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.release_tag }}") {
+            $tag = "${{ inputs.release_tag }}"
+          }
+          if (-not $tag.StartsWith("v")) {
+            throw "Release tag must start with v. Got: $tag"
+          }
+
+          $assets = @(
+            "StarCitizen-Diag-Windows.zip",
+            "publish/win-x64/StarCitizen-Diag.exe",
+            "HOW-TO-USE.txt",
+            "CHECKSUMS.txt"
+          )
+          foreach ($asset in $assets) {
+            if (-not (Test-Path $asset)) { throw "Missing release asset: $asset" }
+          }
+
+          $existing = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+          } else {
+            gh release create $tag @assets --title "Star Citizen Diagnostic & Fix Tool $tag" --generate-notes
+          }

@@ -1,0 +1,28 @@
+## .NET
+bin/
+obj/
+publish/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.nupkg
+project.lock.json
+TestResults/
+*.DotSettings.user
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+## Build outputs (keep packaged zip out of git; CI publishes it)
+*.exe
+*.zip
+!docs/**
+
+## Local
+*.log
+.idea/

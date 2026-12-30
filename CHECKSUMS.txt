@@ -1,0 +1,13 @@
+Star Citizen Diagnostic & Fix Tool
+SHA-256 checksums for this build
+
+File: StarCitizen-Diag.exe
+SHA-256: c43ae6062c7a55c0f5b0d7d2162984299afe234be9ec145202daaa4231be5aa9
+VirusTotal: https://www.virustotal.com/gui/file/c43ae6062c7a55c0f5b0d7d2162984299afe234be9ec145202daaa4231be5aa9
+
+How to verify on Windows (PowerShell, in this folder):
+  Get-FileHash -Algorithm SHA256 .\StarCitizen-Diag.exe
+
+Compare the hash with the value above. If VirusTotal says Item not found,
+this exact build has not been uploaded yet. Upload StarCitizen-Diag.exe at
+https://www.virustotal.com to create the public report.
